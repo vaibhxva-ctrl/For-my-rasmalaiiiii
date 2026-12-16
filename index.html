@@ -256,44 +256,58 @@ document.addEventListener("keydown",event => {
 }
 </style>
 
+
 <script>
 document.querySelectorAll('.photo-card').forEach(card => {
-  let dragging = false;
   let startX = 0;
   let startY = 0;
+  let moved = false;
 
   card.addEventListener('pointerdown', event => {
-    dragging = true;
     startX = event.clientX;
     startY = event.clientY;
+    moved = false;
     card.style.transition = 'none';
+
+    try {
+      card.setPointerCapture(event.pointerId);
+    } catch (e) {}
   });
 
   card.addEventListener('pointermove', event => {
-    if (!dragging) return;
+    if (!card.hasPointerCapture(event.pointerId)) return;
 
-    const rect = card.getBoundingClientRect();
     const dx = event.clientX - startX;
     const dy = event.clientY - startY;
 
-    const rotateY = Math.max(-15, Math.min(15, dx * 0.5));
-    const rotateX = Math.max(-15, Math.min(15, -dy * 0.5));
+    if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
 
-    card.classList.add('is-3d');
+    const rotateY = Math.max(-18, Math.min(18, dx * 0.6));
+    const rotateX = Math.max(-18, Math.min(18, -dy * 0.6));
+
     card.style.transform =
       `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.04)`;
+
+    card.classList.add('is-3d');
   });
 
-  function resetCard() {
-    dragging = false;
-    card.style.transition = 'transform 0.35s ease-out, box-shadow 0.35s ease-out';
+  card.addEventListener('click', event => {
+    if (moved) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      moved = false;
+    }
+  }, true);
+
+  function reset() {
+    card.style.transition = 'transform 0.35s ease, box-shadow 0.35s ease';
     card.style.transform = '';
     card.classList.remove('is-3d');
   }
 
-  card.addEventListener('pointerup', resetCard);
-  card.addEventListener('pointercancel', resetCard);
-  card.addEventListener('pointerleave', resetCard);
+  card.addEventListener('pointerup', reset);
+  card.addEventListener('pointercancel', reset);
+  card.addEventListener('lostpointercapture', reset);
 });
 </script>
 
