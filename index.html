@@ -258,29 +258,45 @@ document.addEventListener("keydown",event => {
 
 <script>
 document.querySelectorAll('.photo-card').forEach(card => {
-  card.addEventListener('pointermove', event => {
-    const rect = card.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width;
-    const y = (event.clientY - rect.top) / rect.height;
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
 
-    const rotateY = (x - 0.5) * 18;
-    const rotateX = (0.5 - y) * 18;
+  card.addEventListener('pointerdown', event => {
+    dragging = true;
+    startX = event.clientX;
+    startY = event.clientY;
+    card.style.transition = 'none';
+  });
+
+  card.addEventListener('pointermove', event => {
+    if (!dragging) return;
+
+    const rect = card.getBoundingClientRect();
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+
+    const rotateY = Math.max(-15, Math.min(15, dx * 0.5));
+    const rotateX = Math.max(-15, Math.min(15, -dy * 0.5));
 
     card.classList.add('is-3d');
     card.style.transform =
-      `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+      `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.04)`;
   });
 
   function resetCard() {
+    dragging = false;
+    card.style.transition = 'transform 0.35s ease-out, box-shadow 0.35s ease-out';
     card.style.transform = '';
     card.classList.remove('is-3d');
   }
 
   card.addEventListener('pointerup', resetCard);
-  card.addEventListener('pointerleave', resetCard);
   card.addEventListener('pointercancel', resetCard);
+  card.addEventListener('pointerleave', resetCard);
 });
 </script>
+
 
 </body>
 </html>
